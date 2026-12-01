@@ -15,6 +15,8 @@ lng: 100.8825
 points:
   - { name: 芭堤雅（Sawasdee Cup 比賽場地）, lat: 12.9236, lng: 100.8825, solo: false }
 cover: /photos/2026-11-thailand-pattaya/cover.jpg
+gallery:
+  - { file: "001-medal.jpg", caption: "Sawasdee Cup 金牌｜賽後喺場館影" }
 ---
 
 > 五日泰國芭堤雅：主軸係打 Sawasdee Cup（11/27–28），女單同混雙兩個項目，比賽以外嘅時間喺芭堤雅hea。
