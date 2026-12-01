@@ -17,6 +17,25 @@ points:
 cover: /photos/2026-11-thailand-pattaya/cover.jpg
 gallery:
   - { file: "001-medal.jpg", caption: "Sawasdee Cup 金牌｜賽後喺場館影" }
+  - { file: "002-opening.jpg", caption: "賽前｜Sawasdee Cup 橫額前" }
+  - { file: "003-podium.jpg", caption: "頒獎｜獎盃同證書" }
+  - { file: "004-arena.jpg", caption: "場館全景｜綠色球場" }
+  - { file: "005-courtside-rest.jpg", caption: "場邊｜打完一場坐低休息" }
+  - { file: "006-backdrop.jpg", caption: "贊助商橫額牆" }
+  - { file: "007-shooting-pistol.jpg", caption: "射擊場｜手槍瞄準" }
+  - { file: "008-shooting-rifle.jpg", caption: "射擊場｜步槍" }
+  - { file: "009-target-score.jpg", caption: "射擊成績｜舉起靶紙" }
+  - { file: "010-beach.jpg", caption: "芭堤雅海邊" }
+  - { file: "011-beach-selfie.jpg", caption: "海邊自拍" }
+  - { file: "012-pattaya-arch.jpg", caption: "PATTAYA 拱門" }
+  - { file: "013-night-market-wheel.jpg", caption: "夜市摩天輪" }
+  - { file: "014-night-market-crowd.jpg", caption: "夜市人群" }
+  - { file: "015-boat-noodles.jpg", caption: "船麵" }
+  - { file: "016-thai-grill.jpg", caption: "泰式烤肉拼盤" }
+  - { file: "017-thai-table.jpg", caption: "泰菜一桌" }
+  - { file: "018-roast-meat.jpg", caption: "燒肉／燒鴨" }
+  - { file: "019-dessert.jpg", caption: "糖水湯圓" }
+  - { file: "020-street-food.jpg", caption: "街頭小食攤" }
 ---
 
 > 五日泰國芭堤雅：主軸係打 Sawasdee Cup（11/27–28），女單同混雙兩個項目，比賽以外嘅時間喺芭堤雅hea。
