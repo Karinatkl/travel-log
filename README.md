@@ -6,6 +6,7 @@ Karina 嘅行程總表。**呢個表由 `_data/trips.csv` 自動生成，唔准�
 
 | 行程 | 日期 | 晚 | 地區 | 類型 | 狀態 | 使費 HKD | 相／片 | 詳情 |
 |---|---|---|---|---|---|---|---|---|
+| **2026.1130-1206 成都·簡陽（天府機場／三岔湖）** | 11-30 – 12-06 | 6 | Chengdu / Jianyang | DIGITAL_NOMAD | `COMPLETED` | — | 0／0 | [詳情](trips/2026-12-chengdu-jianyang.md) |
 | **2026.1125-1130 泰國芭堤雅** | 11-25 – 11-30 | 5 | Pattaya | SPORT | `COMPLETED` | — | 20／1 | [詳情](trips/2026-11-thailand-pattaya.md) |
 | **2026.1119-1120 深圳華發冰雪世界** | 11-19 – 11-20 | 1 | Shenzhen / Bao'an (Shajing) | SPORT | `COMPLETED` | 799 | 20／0 | [詳情](trips/2026-11-shenzhen-qianhai-snow.md) |
 | **2026.1111-1113 深圳（南山／福田）** | 11-11 – 11-13 | 2 | Shenzhen | LEISURE | `COMPLETED` | 2508.7 | 8／0 | [詳情](trips/2026-11-shenzhen.md) |
