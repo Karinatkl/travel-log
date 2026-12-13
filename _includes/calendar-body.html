@@ -1,13 +1,13 @@
 <section class="cal-hero">
   <div class="cal-hero-in">
     <div class="cal-copy">
-      <div class="cal-eyebrow">TRAVEL LOG · {{ page.year }}</div>
-      <h1>{{ page.year }} 旅行行事曆</h1>
+      <div class="cal-eyebrow">TRAVEL LOG · 2026 – 2027</div>
+      <h1>2026 – 2027 旅行行事曆</h1>
       <p class="cal-sub">一個月一頁，一眼睇清邊個月出走。<br>行程同相由 <code>_data/trips.csv</code> 即時生成。</p>
-      <div class="cal-years">
+      <div class="cal-years" id="calYears">
         <span class="cal-yrs-label">年份</span>
-        <a href="{{ '/calendar/' | relative_url }}"{% if page.year == 2026 %} class="on"{% endif %}>2026</a>
-        <a href="{{ '/calendar/2027/' | relative_url }}"{% if page.year == 2027 %} class="on"{% endif %}>2027</a>
+        <a href="#y-2026" data-y="2026" class="on">2026</a>
+        <a href="#y-2027" data-y="2027">2027</a>
       </div>
       <div class="cal-stats" id="calStats"></div>
       <div class="cal-route" id="calRoute"></div>
@@ -22,7 +22,7 @@
           <div class="cal-gloss"></div>
           <div class="cal-fc">
             <div class="cal-eyebrow">TRAVEL LOG</div>
-            <div class="cal-yr">{{ page.year }}</div>
+            <div class="cal-yr yr-range">2026<span>–</span>27</div>
             <div class="cal-cn">旅行日誌</div>
             <div class="cal-rule"></div>
             <div class="cal-who">{{ site.author }} · HONG KONG</div>
@@ -48,7 +48,8 @@
 
 <script>
 window.CAL = {
-  year: {{ page.year }},
+  year: 2026,
+  years: [2026, 2027],
   base: {{ '/' | relative_url | jsonify }},
   trips: {{ site.data.trips | jsonify }}
 };

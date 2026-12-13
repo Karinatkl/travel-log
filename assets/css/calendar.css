@@ -176,3 +176,15 @@
   min-height: 96px; display: flex; flex-direction: column; justify-content: flex-end; }
 .cal-ph.cal-ph-none .cap { border-top: none; color: #a89f90; }
 .cal-ph.cal-ph-none .cap::before { content: "未有相 · "; letter-spacing: .1em; }
+
+/* ── 年份分隔帶（2026 12月 → 2027 1月 連續滾動） ── */
+.cal-yr { max-width: 980px; margin: 46px auto 18px; padding: 0 0 12px; display: flex;
+  align-items: baseline; gap: 14px; border-bottom: 1px solid rgba(20,30,40,.14); }
+.cal-yr span { font-family: Baskerville, Georgia, serif; font-size: 38px; line-height: 1;
+  color: #1f2d3a; letter-spacing: .02em; }
+.cal-yr em { font-style: normal; font-size: 10px; letter-spacing: .26em; color: #9d9280; }
+.cal-chip-yr { font-size: 10px; letter-spacing: .16em; color: #9d9280; padding: 0 4px 0 10px;
+  border-left: 1px solid rgba(20,30,40,.16); margin-left: 4px; align-self: center; }
+.cal-chips .cal-chip-yr:first-child { border-left: none; margin-left: 0; }
+.cal-mn b em { font-style: normal; font-size: 8px; letter-spacing: .1em; opacity: .55; margin-left: 3px; }
+.cal-yr.yr-range span { margin-right: 0; }

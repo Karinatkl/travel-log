@@ -1,7 +1,8 @@
-/* 2026 旅行行事曆 — 由 site.data.trips 即時渲染 */
+/* 2026–2027 連續旅行行事曆 — 由 site.data.trips 即時渲染（12 月 2026 直接接 1 月 2027） */
 (function () {
   var CFG = window.CAL || {};
-  var YEAR = CFG.year || new Date().getFullYear();
+  var YEARS = (CFG.years && CFG.years.length) ? CFG.years.slice() : [CFG.year || new Date().getFullYear()];
+  YEARS.sort();
   var BASE = (CFG.base || "/").replace(/\/$/, "");
   var TRIPS = (CFG.trips || []).filter(function (t) {
     return t && t.start_date && t.end_date;
@@ -18,6 +19,7 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function parseD(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function mid(y, m) { return y + pad(m); }              /* 202611 */
   function shortTag(t) {
     var name = String(t.title_zh || "").replace(/^\d{4}\.\d{4}-\d{4}\s*/, "");
     name = name.split("（")[0].split("(")[0].trim();
@@ -50,7 +52,9 @@
       nights: t.nights || "", with_: String(t.companions || "").replace(/^WITH:/, ""),
       city: t.city || "", country: t.country || ""
     };
-  }).filter(function (t) { return t.start.getFullYear() === YEAR || t.end.getFullYear() === YEAR; });
+  }).filter(function (t) {
+    return YEARS.indexOf(t.start.getFullYear()) >= 0 || YEARS.indexOf(t.end.getFullYear()) >= 0;
+  });
 
   var DAY = {};
   trips.forEach(function (t) {
@@ -58,21 +62,26 @@
     while (d <= t.end) { DAY[key(d)] = t; d.setDate(d.getDate() + 1); }
   });
 
+  /* 每段行程喺某年某月嘅覆蓋範圍 */
+  function spanIn(t, y, m) {
+    var s = new Date(Math.max(t.start, new Date(y, m - 1, 1)));
+    var e = new Date(Math.min(t.end, new Date(y, m, 0)));
+    return s <= e ? { s: s, e: e, days: Math.round((e - s) / 864e5) + 1 } : null;
+  }
+  function monthTrips(y, m) {
+    return trips.filter(function (t) { return spanIn(t, y, m); });
+  }
+
   /* ── 封面數字 ── */
   var daysOnRoad = trips.reduce(function (a, t) {
     return a + Math.round((t.end - t.start) / 864e5) + 1;
   }, 0);
   var nights = trips.reduce(function (a, t) { return a + (+t.nights || 0); }, 0);
-  var countries = {};
-  trips.forEach(function (t) { if (t.country) countries[t.country] = 1; });
-
-  var elTripCount = document.getElementById("calTripCount");
-  if (elTripCount) elTripCount.textContent = pad(trips.length);
 
   var stats = document.getElementById("calStats");
   if (stats) {
     stats.innerHTML =
-      '<div><b>12</b>個月</div>' +
+      '<div><b>' + (12 * YEARS.length) + '</b>個月</div>' +
       '<div><b>' + pad(trips.length) + '</b>趟旅行</div>' +
       '<div><b>' + daysOnRoad + '</b>日出走</div>' +
       '<div><b>' + nights + '</b>晚異地</div>';
@@ -85,75 +94,77 @@
       .forEach(function (t) { if (names.indexOf(t.tag) < 0) names.push(t.tag); });
     var rtext = names.map(function (n, i) { return (i === 0 ? n : "<em>" + n + "</em>"); }).join(" → ");
     if (route) route.innerHTML = rtext;
-
   }
 
-  /* ── 封面 12 個迷你月 ── */
+  /* ── 封面迷你月（只列有行程嘅月，橫跨兩年） ── */
   var minis = document.getElementById("calMinis");
   if (minis) {
-    var html = "";
-    for (var m = 0; m < 12; m++) {
-      var nDays = new Date(YEAR, m + 1, 0).getDate();
-      var bars = "", tags = [], seen = {};
-      for (var d = 1; d <= nDays; d++) {
-        var t = DAY[YEAR + "-" + pad(m + 1) + "-" + pad(d)];
-        if (t) {
-          bars += '<i style="background:' + t.color + '"></i>';
-          if (!seen[t.tag]) { seen[t.tag] = 1; tags.push(t.tag); }
-        } else bars += "<i></i>";
+    var html = "", shown = 0;
+    YEARS.forEach(function (y) {
+      for (var m = 1; m <= 12; m++) {
+        if (shown >= 12) return;
+        var mt = monthTrips(y, m);
+        if (!mt.length) continue;
+        var nDays = new Date(y, m, 0).getDate();
+        var bars = "", tags = [], seen = {};
+        for (var d = 1; d <= nDays; d++) {
+          var t = DAY[y + "-" + pad(m) + "-" + pad(d)];
+          if (t) {
+            bars += '<i style="background:' + t.color + '"></i>';
+            if (!seen[t.tag]) { seen[t.tag] = 1; tags.push(t.tag); }
+          } else bars += "<i></i>";
+        }
+        html += '<div class="cal-mn"><b>' + pad(m) + " " + EN[m - 1].slice(0, 3) +
+                '<em>' + String(y).slice(2) + "</em></b>" +
+                '<div class="bars">' + bars + "</div>" +
+                '<div class="dots">' + tags.join("·") + "</div></div>";
+        shown++;
       }
-      html += '<div class="cal-mn"><b>' + pad(m + 1) + " " + EN[m].slice(0, 3) + "</b>" +
-              '<div class="bars">' + bars + "</div>" +
-              '<div class="dots">' + tags.join("·") + "</div></div>";
-    }
+    });
     minis.innerHTML = html;
   }
 
-  /* ── 12 個月頁 ── */
+  /* ── 逐月頁（2026-01 → 2027-12，連續） ── */
   var wrap = document.getElementById("calMonths");
   var chips = document.getElementById("calChips");
-  var monthHTML = "", chipHTML = "", hasTripMonth = {};
+  var monthHTML = "", chipHTML = "";
 
-  for (var mm = 1; mm <= 12; mm++) {
-    var first = new Date(YEAR, mm - 1, 1);
-    var ndays = new Date(YEAR, mm, 0).getDate();
-    var lead = (first.getDay() + 6) % 7; /* 星期一 = 0 */
-    var cells = "";
-    for (var i = 0; i < lead; i++) cells += '<div class="cal-cell void"></div>';
+  YEARS.forEach(function (YEAR) {
+    monthHTML += '<div class="cal-yr" id="y-' + YEAR + '">' +
+      "<span>" + YEAR + "</span><em>JANUARY – DECEMBER " + YEAR + "</em></div>";
+    chipHTML += '<span class="cal-chip-yr">' + String(YEAR).slice(2) + "</span>";
 
-    var monthTrips = [], within = 0;
-    trips.forEach(function (t) {
-      var s = new Date(Math.max(t.start, new Date(YEAR, mm - 1, 1)));
-      var e = new Date(Math.min(t.end, new Date(YEAR, mm, 0)));
-      if (s <= e) {
-        monthTrips.push(t);
-        within += Math.round((e - s) / 864e5) + 1;
-        hasTripMonth[mm] = true;
+    for (var mm = 1; mm <= 12; mm++) {
+      var first = new Date(YEAR, mm - 1, 1);
+      var ndays = new Date(YEAR, mm, 0).getDate();
+      var lead = (first.getDay() + 6) % 7; /* 星期一 = 0 */
+      var cells = "";
+      for (var i = 0; i < lead; i++) cells += '<div class="cal-cell void"></div>';
+
+      var mTrips = monthTrips(YEAR, mm), within = 0;
+      mTrips.forEach(function (t) { within += spanIn(t, YEAR, mm).days; });
+
+      var prevTrip = null;
+      for (var dd = 1; dd <= ndays; dd++) {
+        var dateObj = new Date(YEAR, mm - 1, dd);
+        var tt = DAY[key(dateObj)];
+        if (tt) {
+          var rgb = hexRGB(tt.color);
+          var mark = (prevTrip !== tt)
+            ? '<span class="chip">' + esc(tt.tag) + "</span>"
+            : '<span class="dot"></span>';
+          cells += '<div class="cal-cell on" style="--c:' + tt.color +
+                   ';--bg2:rgba(' + rgb + ',.14);--bd2:rgba(' + rgb + ',.5)">' +
+                   '<span class="d">' + dd + "</span>" + mark + "</div>";
+        } else {
+          cells += '<div class="cal-cell"><span class="d">' + dd + "</span></div>";
+        }
+        prevTrip = tt || null;
       }
-    });
 
-    var prevTrip = null;
-    for (var dd = 1; dd <= ndays; dd++) {
-      var dateObj = new Date(YEAR, mm - 1, dd);
-      var tt = DAY[key(dateObj)];
-      if (tt) {
-        var rgb = hexRGB(tt.color);
-        var mark = (prevTrip !== tt)
-          ? '<span class="chip">' + esc(tt.tag) + "</span>"
-          : '<span class="dot"></span>';
-        cells += '<div class="cal-cell on" style="--c:' + tt.color +
-                 ';--bg2:rgba(' + rgb + ',.14);--bd2:rgba(' + rgb + ',.5)">' +
-                 '<span class="d">' + dd + "</span>" + mark + "</div>";
-      } else {
-        cells += '<div class="cal-cell"><span class="d">' + dd + "</span></div>";
-      }
-      prevTrip = tt || null;
-    }
-
-    /* 左欄：行程卡 + 相 */
-    var side = "";
-    if (monthTrips.length) {
-      monthTrips.forEach(function (t) {
+      /* 左欄：行程卡 + 相 */
+      var side = "";
+      mTrips.forEach(function (t) {
         side += '<div class="cal-tcard" style="--c:' + t.color + '">' +
                 linked(t) +
                 '<div class="meta">' + (t.start.getMonth() + 1) + "." + pad(t.start.getDate()) +
@@ -167,49 +178,39 @@
                 '<div class="cap">' + esc(t.tag) + " · " +
                 (t.start.getMonth() + 1) + "." + pad(t.start.getDate()) + "</div></div>";
       });
-    }
 
-    if (!monthTrips.length) {
-      var mini = "", mv = "";
-      for (var v = 0; v < lead; v++) mv += '<i class="v"></i>';
-      for (var md = 1; md <= ndays; md++) mv += "<i></i>";
+      if (!mTrips.length) {
+        var mv = "";
+        for (var v = 0; v < lead; v++) mv += '<i class="v"></i>';
+        for (var md = 1; md <= ndays; md++) mv += "<i></i>";
+        monthHTML +=
+          '<section class="cal-m slim" id="m-' + mid(YEAR, mm) + '" data-has="0" data-y="' + YEAR + '">' +
+          '<div class="cal-mhead"><span class="cal-no">' + pad(mm) + "</span>" +
+          "<h2>" + ZH[mm - 1] + '</h2><span class="cal-en">' + EN[mm - 1] + " " + YEAR + "</span></div>" +
+          '<div class="cal-slim"><div class="cal-mini">' + mv + "</div>" +
+          '<div class="cal-slim-note">01 – ' + pad(ndays) + " " + EN[mm - 1].slice(0, 3) + " " + YEAR +
+          " · 未有行程</div></div></section>";
+        chipHTML += '<button class="cal-chip" data-m="' + mid(YEAR, mm) + '">' + pad(mm) + "</button>";
+        continue;
+      }
+
       monthHTML +=
-        '<section class="cal-m slim" id="m-' + pad(mm) + '" data-has="0">' +
+        '<section class="cal-m" id="m-' + mid(YEAR, mm) + '" data-has="1" data-y="' + YEAR + '">' +
         '<div class="cal-mhead"><span class="cal-no">' + pad(mm) + "</span>" +
-        "<h2>" + ZH[mm - 1] + '</h2><span class="cal-en">' + EN[mm - 1] + " " + YEAR + "</span></div>" +
-        '<div class="cal-slim"><div class="cal-mini">' + mv + "</div>" +
-        '<div class="cal-slim-note">01 – ' + pad(ndays) + " " + EN[mm - 1].slice(0, 3) + " " + YEAR +
-        " · 未有行程</div></div></section>";
-      chipHTML += '<button class="cal-chip" data-m="' + pad(mm) + '">' + pad(mm) + "</button>";
-      continue;
+        "<h2>" + ZH[mm - 1] + '</h2><span class="cal-en">' + EN[mm - 1] + " " + YEAR + "</span>" +
+        '<span class="cal-stat">' + (within
+          ? "本月 " + within + " 日出走 · " + mTrips.length + " 段行程"
+          : "本月 0 日出走") + "</span></div>" +
+        '<div class="cal-body"><div class="cal-side">' + side + "</div>" +
+        '<div class="cal-grid"><div class="cal-whead">' + WD.map(function (w) { return "<span>" + w + "</span>"; }).join("") +
+        '</div><div class="cal-cells">' + cells + "</div>" +
+        '<div class="cal-legend">' + legendHTML(mTrips) + "</div></div></div></section>";
+
+      chipHTML += '<button class="cal-chip has" data-m="' + mid(YEAR, mm) +
+        '" style="--c:' + mTrips[0].color + '">' + pad(mm) + "</button>";
     }
+  });
 
-    monthHTML +=
-      '<section class="cal-m" id="m-' + pad(mm) + '" data-has="1">' +
-      '<div class="cal-mhead"><span class="cal-no">' + pad(mm) + "</span>" +
-      "<h2>" + ZH[mm - 1] + '</h2><span class="cal-en">' + EN[mm - 1] + " " + YEAR + "</span>" +
-      '<span class="cal-stat">' + (within
-        ? "本月 " + within + " 日出走 · " + monthTrips.length + " 段行程"
-        : "本月 0 日出走") + "</span></div>" +
-      '<div class="cal-body"><div class="cal-side">' + side + "</div>" +
-      '<div class="cal-grid"><div class="cal-whead">' + WD.map(function (w) { return "<span>" + w + "</span>"; }).join("") +
-      '</div><div class="cal-cells">' + cells + "</div>" +
-      '<div class="cal-legend">' + legendHTML(monthTrips) + "</div></div></div></section>";
-
-    chipHTML += '<button class="cal-chip' + (hasTripMonth[mm] ? " has" : "") +
-      '" data-m="' + pad(mm) + '"' + (hasTripMonth[mm] ? ' style="--c:' + monthTripColor(mm) + '"' : "") +
-      ">" + pad(mm) + "</button>";
-  }
-
-  function monthTripColor(m) {
-    var found = null;
-    trips.forEach(function (t) {
-      var s = new Date(Math.max(t.start, new Date(YEAR, m - 1, 1)));
-      var e = new Date(Math.min(t.end, new Date(YEAR, m, 0)));
-      if (s <= e && !found) found = t;
-    });
-    return found ? found.color : "#b5502f";
-  }
   function legendHTML(list) {
     return (list || []).map(function (t) {
       return '<span><i style="background:' + t.color + '"></i>' + esc(t.tag) + "</span>";
@@ -224,6 +225,10 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function goTo(id) {
+    var target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   if (wrap) wrap.innerHTML = monthHTML;
   if (chips) chips.innerHTML = chipHTML;
@@ -231,51 +236,62 @@
   /* ── 跳到有行程嘅月份 ── */
   var jump = document.getElementById("calJump");
   if (jump) {
-    var jm = [];
-    for (var j = 0; j < 12; j++) {
-      var any = trips.some(function (t) {
-        var s = new Date(Math.max(t.start, new Date(YEAR, j, 1)));
-        var e = new Date(Math.min(t.end, new Date(YEAR, j + 1, 0)));
-        return s <= e;
-      });
-      if (any) jm.push(j + 1);
-    }
-    jump.innerHTML = jm.map(function (m) {
-      return '<a href="#m-' + pad(m) + '">' + m + " 月</a>";
-    }).join("");
+    var links = [];
+    YEARS.forEach(function (y) {
+      for (var m = 1; m <= 12; m++) {
+        if (monthTrips(y, m).length) {
+          links.push('<a href="#m-' + mid(y, m) + '">' + y + "·" + m + "月</a>");
+        }
+      }
+    });
+    jump.innerHTML = links.join("");
     jump.addEventListener("click", function (e) {
       var a = e.target.closest("a");
       if (!a) return;
       e.preventDefault();
-      var target = document.querySelector(a.getAttribute("href"));
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      goTo(a.getAttribute("href").slice(1));
     });
   }
 
-  /* ── 跳轉 + 高亮 ── */
+  /* ── 年份掣 ── */
+  var years = document.getElementById("calYears");
+  if (years) {
+    years.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      e.preventDefault();
+      goTo("y-" + a.dataset.y);
+    });
+  }
+  function markYear(y) {
+    Array.prototype.forEach.call(years ? years.querySelectorAll("a") : [], function (a) {
+      a.classList.toggle("on", a.dataset.y === String(y));
+    });
+  }
+
+  /* ── 月份 chip 跳轉 + 高亮 ── */
   if (chips) {
     chips.addEventListener("click", function (e) {
       var b = e.target.closest(".cal-chip");
       if (!b) return;
-      var target = document.getElementById("m-" + b.dataset.m);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      goTo("m-" + b.dataset.m);
     });
   }
   var active = null;
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          active = en.target.id.slice(2);
-          Array.prototype.forEach.call(chips ? chips.children : [], function (c) {
-            c.classList.toggle("on", c.dataset.m === active);
-          });
-        }
+        if (!en.isIntersecting) return;
+        var sec = en.target;
+        if (sec.classList.contains("cal-yr")) { markYear(sec.id.slice(2)); return; }
+        active = sec.id.slice(2);
+        markYear(active.slice(0, 4));
+        Array.prototype.forEach.call(chips ? chips.children : [], function (c) {
+          if (c.classList.contains("cal-chip")) c.classList.toggle("on", c.dataset.m === active);
+        });
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
-    Array.prototype.forEach.call(document.querySelectorAll(".cal-m"), function (s) { io.observe(s); });
+    Array.prototype.forEach.call(document.querySelectorAll(".cal-m, .cal-yr"), function (s) { io.observe(s); });
   }
 
   /* ── 只睇有行程 ── */
@@ -290,7 +306,9 @@
         s.style.display = (only && s.dataset.has !== "1") ? "none" : "";
       });
       Array.prototype.forEach.call(chips ? chips.children : [], function (c) {
-        c.style.display = (only && !c.classList.contains("has")) ? "none" : "";
+        if (c.classList.contains("cal-chip")) {
+          c.style.display = (only && !c.classList.contains("has")) ? "none" : "";
+        }
       });
       try { localStorage.setItem("calOnlyTrips", only ? "1" : "0"); } catch (err) {}
     };
@@ -312,4 +330,16 @@
       book.style.transform = "";
     });
   }
+
+  /* ── 由 /calendar/2027/ 或 #y-2027 直接跳去該年 ── */
+  function hashJump() {
+    var h = String(location.hash || "").replace("#", "");
+    if (!h) return;
+    var id = /^\d{4}$/.test(h) ? "y-" + h : h;
+    if (document.getElementById(id)) {
+      setTimeout(function () { goTo(id); }, 60);
+    }
+  }
+  hashJump();
+  window.addEventListener("hashchange", hashJump);
 })();
