@@ -162,8 +162,9 @@
 }
 
 /* ── 年份切換 ── */
-.cal-years { display: flex; gap: 8px; margin-top: 18px; }
-.cal-years a { font-family: Baskerville, Georgia, serif; font-size: 13px; letter-spacing: .12em;
+.cal-years { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.cal-years .cal-yrs-label { font-size: 10px; letter-spacing: .22em; color: rgba(203,168,106,.75); margin-right: 2px; }
+.cal-years a { font-family: Baskerville, Georgia, serif; font-size: 15px; letter-spacing: .12em;
   padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(203,168,106,.42);
   color: rgba(231,217,189,.62); }
 .cal-years a:hover { background: rgba(203,168,106,.14); text-decoration: none; }

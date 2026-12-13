@@ -5,6 +5,7 @@
       <h1>{{ page.year }} 旅行行事曆</h1>
       <p class="cal-sub">一個月一頁，一眼睇清邊個月出走。<br>行程同相由 <code>_data/trips.csv</code> 即時生成。</p>
       <div class="cal-years">
+        <span class="cal-yrs-label">年份</span>
         <a href="{{ '/calendar/' | relative_url }}"{% if page.year == 2026 %} class="on"{% endif %}>2026</a>
         <a href="{{ '/calendar/2027/' | relative_url }}"{% if page.year == 2027 %} class="on"{% endif %}>2027</a>
       </div>
