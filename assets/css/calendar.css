@@ -160,3 +160,18 @@
   .cal-cell .dot { width: 4px; height: 4px; }
   .cal-whead span { font-size: 9px; letter-spacing: .1em; }
 }
+
+/* ── 年份切換 ── */
+.cal-years { display: flex; gap: 8px; margin-top: 18px; }
+.cal-years a { font-family: Baskerville, Georgia, serif; font-size: 13px; letter-spacing: .12em;
+  padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(203,168,106,.42);
+  color: rgba(231,217,189,.62); }
+.cal-years a:hover { background: rgba(203,168,106,.14); text-decoration: none; }
+.cal-years a.on { background: #cba86a; border-color: #cba86a; color: #16232f; }
+
+/* ── 冇相嘅行程：留框寫「未有相」，唔再整塊消失 ── */
+.cal-ph.cal-ph-none { box-shadow: none; border: 1px dashed rgba(20,30,40,.18);
+  background: repeating-linear-gradient(45deg, #fbf7ef, #fbf7ef 8px, #f6f1e6 8px, #f6f1e6 16px);
+  min-height: 96px; display: flex; flex-direction: column; justify-content: flex-end; }
+.cal-ph.cal-ph-none .cap { border-top: none; color: #a89f90; }
+.cal-ph.cal-ph-none .cap::before { content: "未有相 · "; letter-spacing: .1em; }

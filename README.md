@@ -6,6 +6,9 @@ Karina 嘅行程總表。**呢個表由 `_data/trips.csv` 自動生成，唔准�
 
 | 行程 | 日期 | 晚 | 地區 | 類型 | 狀態 | 使費 HKD | 相／片 | 詳情 |
 |---|---|---|---|---|---|---|---|---|
+| **2027.0331-0404 台北（世界清晨盃）** | 03-31 – 04-04 | 4 | Taipei | SPORT | `PLANNING` | — | 0／0 | [詳情](trips/2027-03-taiwan-taipei.md) |
+| **2027.0222-0330 台灣（環島待定）** | 02-22 – 03-30 | 36 | 台灣各地 | DIGITAL_NOMAD | `IDEA` | — | 0／0 | [詳情](trips/2027-02-taiwan-stay.md) |
+| **2027.0219-0222 台灣高雄（滾水聯盟盃）** | 02-19 – 02-22 | 3 | Kaohsiung | SPORT | `PLANNING` | — | 0／0 | [詳情](trips/2027-02-taiwan-kaohsiung.md) |
 | **2026.1130-1206 成都·簡陽（天府機場／三岔湖）** | 11-30 – 12-06 | 6 | Chengdu / Jianyang | DIGITAL_NOMAD | `COMPLETED` | — | 0／0 | [詳情](trips/2026-12-chengdu-jianyang.md) |
 | **2026.1125-1130 泰國芭堤雅** | 11-25 – 11-30 | 5 | Pattaya | SPORT | `COMPLETED` | — | 20／1 | [詳情](trips/2026-11-thailand-pattaya.md) |
 | **2026.1119-1120 深圳華發冰雪世界** | 11-19 – 11-20 | 1 | Shenzhen / Bao'an (Shajing) | SPORT | `COMPLETED` | 799 | 20／0 | [詳情](trips/2026-11-shenzhen-qianhai-snow.md) |

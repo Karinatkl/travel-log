@@ -31,7 +31,14 @@
     return t.path ? '<a href="' + link(t) + '">' + esc(t.title) + "</a>"
                   : '<span class="cal-off">' + esc(t.title) + "</span>";
   }
-  function cover(t) { return BASE + "/photos/" + t.id + "/cover.jpg"; }
+  var COVERS = {};
+  (window.CAL_COVER_ROWS || []).forEach(function (row) {
+    var p = String(row).split("|");
+    if (p[0] && p[1]) COVERS[p[0]] = p[1];
+  });
+  function cover(t) {
+    return BASE + "/photos/" + t.id + "/" + (COVERS[t.id] || "cover.jpg");
+  }
 
   /* ── 準備資料 ── */
   var trips = TRIPS.map(function (t) {
@@ -156,7 +163,7 @@
                 (t.with_ ? '<div class="with">WITH：' + esc(t.with_) + "</div>" : "") +
                 "</div>" +
                 '<div class="cal-ph"><img loading="lazy" src="' + cover(t) + '" alt="' + esc(t.tag) +
-                '" onerror="this.closest(\'.cal-ph\').remove()">' +
+                '" onerror="this.closest(\'.cal-ph\').classList.add(\'cal-ph-none\');this.remove()">' +
                 '<div class="cap">' + esc(t.tag) + " · " +
                 (t.start.getMonth() + 1) + "." + pad(t.start.getDate()) + "</div></div>";
       });
@@ -220,6 +227,30 @@
 
   if (wrap) wrap.innerHTML = monthHTML;
   if (chips) chips.innerHTML = chipHTML;
+
+  /* ── 跳到有行程嘅月份 ── */
+  var jump = document.getElementById("calJump");
+  if (jump) {
+    var jm = [];
+    for (var j = 0; j < 12; j++) {
+      var any = trips.some(function (t) {
+        var s = new Date(Math.max(t.start, new Date(YEAR, j, 1)));
+        var e = new Date(Math.min(t.end, new Date(YEAR, j + 1, 0)));
+        return s <= e;
+      });
+      if (any) jm.push(j + 1);
+    }
+    jump.innerHTML = jm.map(function (m) {
+      return '<a href="#m-' + pad(m) + '">' + m + " 月</a>";
+    }).join("");
+    jump.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      e.preventDefault();
+      var target = document.querySelector(a.getAttribute("href"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
 
   /* ── 跳轉 + 高亮 ── */
   if (chips) {
